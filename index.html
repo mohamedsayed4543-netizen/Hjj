@@ -1,0 +1,345 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>اختبار محاكي - رياضيات (تخصص رياضيات)</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700;800;900&family=Amiri:wght@400;700&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --ink:#14202A;
+    --paper:#EFF3F2;
+    --paper-2:#E2EAE8;
+    --navy:#0E3A5E;
+    --navy-dark:#0A2A46;
+    --gold:#C79A3C;
+    --brick:#B23A2E;
+    --card:#FFFFFF;
+    --line:#D4DEDC;
+    --shadow: 0 10px 30px rgba(14,58,94,.16);
+  }
+  *{box-sizing:border-box;}
+  html,body{margin:0;padding:0;}
+  body{
+    font-family:'Cairo',sans-serif;
+    background:
+      radial-gradient(1200px 600px at 15% -10%, #EAF1FA 0%, transparent 60%),
+      radial-gradient(1000px 500px at 100% 0%, #EAF3EE 0%, transparent 55%),
+      var(--paper);
+    color:var(--ink);
+    min-height:100vh;
+    display:flex; align-items:flex-start; justify-content:center;
+    padding:22px 14px 90px;
+  }
+  .app{width:100%;max-width:720px;}
+
+  .brand-strip{
+    background:var(--navy-dark); color:#fff; border-radius:14px; padding:10px 16px;
+    display:flex; align-items:center; justify-content:space-between;
+    font-weight:800; font-size:13px; margin-bottom:14px; box-shadow:var(--shadow);
+  }
+  .brand-strip span.tag{background:var(--gold); color:#241a04; padding:3px 10px; border-radius:999px; font-weight:900;}
+
+  .screen{display:none;}
+  .screen.active{display:block; animation:fade .35s ease;}
+  @keyframes fade{from{opacity:0; transform:translateY(6px)} to{opacity:1; transform:translateY(0)}}
+
+  .hero{
+    background:linear-gradient(160deg, var(--navy) 0%, var(--navy-dark) 100%);
+    border-radius:24px; padding:34px 24px 30px; color:#fff; text-align:center;
+    box-shadow:var(--shadow); position:relative; overflow:hidden;
+  }
+  .hero::before{
+    content:""; position:absolute; inset:0;
+    background-image:radial-gradient(circle, rgba(255,255,255,.10) 1.5px, transparent 1.5px);
+    background-size:16px 16px; opacity:.5;
+  }
+  .hero-inner{position:relative; z-index:1;}
+  .hero .eyebrow{
+    font-weight:800; font-size:13px; letter-spacing:1px;
+    background:rgba(255,255,255,.14); display:inline-block; padding:6px 14px; border-radius:999px; margin-bottom:14px;
+  }
+  .hero h1{font-family:'Amiri', serif; font-size:clamp(24px,6.5vw,34px); margin:0 0 8px; line-height:1.35; font-weight:700;}
+  .hero h1 b{color:var(--gold); font-weight:700;}
+  .hero p.sub{margin:0 auto 22px; max-width:480px; font-size:15px; opacity:.92; line-height:1.9;}
+
+  .stats-row{display:flex; justify-content:center; gap:10px; flex-wrap:wrap; margin-bottom:24px;}
+  .stat-chip{background:rgba(255,255,255,.12); border:1px solid rgba(255,255,255,.25); border-radius:14px; padding:12px 16px; min-width:96px;}
+  .stat-chip b{display:block; font-size:22px; color:var(--gold); font-family:'Amiri',serif;}
+  .stat-chip span{font-size:12px; opacity:.85;}
+
+  .btn{border:none; cursor:pointer; font-family:'Cairo',sans-serif; font-weight:800; border-radius:14px; transition:transform .15s ease;}
+  .btn:active{transform:scale(.97);}
+  .btn-start{background:var(--gold); color:#241a04; font-size:17px; padding:15px 40px; box-shadow:0 8px 0 #93701f, 0 14px 24px rgba(0,0,0,.25);}
+
+  .name-field{max-width:340px; margin:0 auto 18px;}
+  .name-field input{width:100%; padding:13px 16px; border-radius:12px; border:none; text-align:center; font-family:'Cairo',sans-serif; font-weight:700; font-size:15px; background:rgba(255,255,255,.92); color:var(--ink);}
+  .name-field input::placeholder{color:#7a8a91;}
+
+  .quiz-topbar{display:flex; align-items:center; gap:12px; margin-bottom:14px;}
+  .q-counter{background:var(--card); border:1px solid var(--line); border-radius:12px; padding:8px 14px; font-weight:800; font-size:13px; white-space:nowrap; box-shadow:0 3px 10px rgba(14,58,94,.06);}
+  .q-counter b{color:var(--navy-dark);}
+  .progress-track{flex:1; height:10px; background:var(--paper-2); border-radius:999px; overflow:hidden; border:1px solid var(--line);}
+  .progress-fill{height:100%; width:0%; background:linear-gradient(90deg, var(--gold), var(--navy)); border-radius:999px; transition:width .25s linear;}
+  .score-chip{background:var(--navy-dark); color:#fff; border-radius:12px; padding:8px 14px; font-weight:800; font-size:13px; white-space:nowrap;}
+
+  .timer-wrap{display:flex; align-items:center; justify-content:center; gap:10px; margin:6px 0 16px;}
+  .timer-ring{
+    width:54px; height:54px; border-radius:50%; display:flex; align-items:center; justify-content:center;
+    font-family:'Amiri', serif; font-weight:700; font-size:20px;
+    background: conic-gradient(var(--gold) calc(var(--pct,100)*1%), #DCE6E3 0);
+    color:var(--navy-dark); position:relative;
+  }
+  .timer-ring::after{content:""; position:absolute; inset:5px; border-radius:50%; background:var(--card);}
+  .timer-ring span{position:relative; z-index:1;}
+  .timer-ring.warn{--gold:#B23A2E;}
+
+  .category-tag{display:inline-block; background:var(--paper-2); color:var(--navy-dark); border:1px solid var(--line); font-size:12px; font-weight:800; padding:5px 12px; border-radius:999px; margin-bottom:12px;}
+
+  .card{background:var(--card); border:1px solid var(--line); border-radius:20px; padding:24px 20px; box-shadow:var(--shadow);}
+  .q-text{font-family:'Amiri', serif; font-size:clamp(17px,4.2vw,21px); line-height:1.9; font-weight:700; margin:0 0 20px; color:var(--ink);}
+
+  .options{display:flex; flex-direction:column; gap:10px;}
+  .opt{display:flex; align-items:center; gap:12px; background:var(--paper); border:2px solid var(--line); border-radius:14px; padding:13px 16px; cursor:pointer; text-align:right; font-size:15.5px; font-weight:700; color:var(--ink); transition:all .15s ease;}
+  .opt:hover{border-color:var(--navy); background:#EAF1FA;}
+  .opt .bullet{width:26px; height:26px; border-radius:8px; background:#fff; border:2px solid var(--line); display:flex; align-items:center; justify-content:center; font-size:12px; font-weight:900; flex-shrink:0; color:#8a95a0;}
+  .opt.correct{background:#E4F0FB; border-color:var(--navy); color:var(--navy-dark);}
+  .opt.correct .bullet{background:var(--navy); border-color:var(--navy); color:#fff;}
+  .opt.wrong{background:#FBE7E4; border-color:var(--brick); color:var(--brick);}
+  .opt.wrong .bullet{background:var(--brick); border-color:var(--brick); color:#fff;}
+  .opt.disabled{pointer-events:none;}
+  .opt.dim{opacity:.55;}
+
+  .explain{margin-top:14px; padding:13px 15px; border-radius:12px; background:#F3F7FB; border:1px dashed var(--navy); font-size:13.5px; line-height:1.9; color:#1c3550; display:none;}
+  .explain.show{display:block; animation:fade .3s ease;}
+  .explain b{color:var(--navy-dark);}
+
+  .result-hero{background:linear-gradient(160deg, var(--navy-dark), #061E33); color:#fff; border-radius:24px; padding:32px 22px; text-align:center; box-shadow:var(--shadow); position:relative; overflow:hidden;}
+  .result-hero .medal{font-size:52px; margin-bottom:6px;}
+  .result-hero h2{font-family:'Amiri',serif; font-size:26px; margin:0 0 4px;}
+  .result-hero .score-big{font-family:'Amiri',serif; font-size:56px; color:var(--gold); font-weight:700; margin:10px 0 2px;}
+  .result-hero .score-sub{font-size:14px; opacity:.85; margin-bottom:18px;}
+  .result-bars{display:flex; gap:10px; justify-content:center; margin-bottom:10px; flex-wrap:wrap;}
+  .rb{background:rgba(255,255,255,.1); border:1px solid rgba(255,255,255,.25); border-radius:12px; padding:10px 16px; min-width:90px;}
+  .rb b{display:block; font-size:20px; font-family:'Amiri',serif;}
+  .rb.g b{color:#8FCBE3;}
+  .rb.r b{color:#F3A79E;}
+
+  .promo{margin-top:16px; background:var(--card); border:2px solid var(--brick); border-radius:20px; padding:22px 18px; text-align:center; box-shadow:var(--shadow);}
+  .promo .tag{display:inline-block; background:var(--brick); color:#fff; font-weight:900; padding:6px 16px; border-radius:999px; font-size:13px; margin-bottom:12px;}
+  .promo h3{font-size:clamp(20px,5vw,26px); line-height:1.7; margin:0 0 10px; font-weight:900; color:var(--brick);}
+  .promo p.big{font-size:clamp(17px,4.4vw,20px); font-weight:800; color:var(--ink); line-height:1.9; margin:0 0 6px;}
+  .promo .price{display:inline-block; background:var(--navy); color:#fff; font-weight:900; padding:8px 20px; border-radius:12px; font-size:19px; margin:8px 0 16px;}
+  .promo .authors{font-weight:800; font-size:15px; color:var(--navy-dark); margin-bottom:16px; line-height:1.8;}
+  .wa-btn{display:flex; align-items:center; justify-content:center; gap:10px; background:#1FBE5A; color:#fff; font-weight:900; font-size:17px; padding:15px 20px; border-radius:14px; text-decoration:none; box-shadow:0 8px 0 #128a3d, 0 14px 24px rgba(0,0,0,.18); transition:transform .15s ease;}
+  .wa-btn:active{transform:scale(.97);}
+  .wa-btn svg{width:22px; height:22px; flex-shrink:0;}
+  .wa-num{font-family:'Amiri',serif; letter-spacing:1px;}
+  .restart-link{display:block; text-align:center; margin-top:16px; color:var(--navy-dark); font-weight:800; font-size:14px; cursor:pointer; text-decoration:underline;}
+
+  .fab{position:fixed; bottom:18px; left:18px; z-index:50; background:#1FBE5A; color:#fff; width:56px; height:56px; border-radius:50%; display:flex; align-items:center; justify-content:center; box-shadow:0 10px 20px rgba(0,0,0,.25); text-decoration:none;}
+  .fab svg{width:28px; height:28px;}
+
+  .footer-brand{text-align:center; margin-top:18px; font-size:12px; color:#5f6f77; font-weight:700; line-height:1.9;}
+</style>
+</head>
+<body>
+<div class="app">
+
+  <div class="brand-strip">
+    <span>صفحة ببساطة 2026</span>
+    <span class="tag">تخصص رياضيات</span>
+  </div>
+
+  <!-- START -->
+  <section class="screen active" id="screen-start">
+    <div class="hero">
+      <div class="hero-inner">
+        <span class="eyebrow">اختبار إلكتروني محاكي</span>
+        <h1>مسابقة معلم مساعد<br><b>تخصص الرياضيات</b></h1>
+        <p class="sub">10 أسئلة في الهندسة والجبر والحساب مأخوذة من أهم الأسئلة المتوقعة والمتكررة في الامتحانات، لكل سؤال 10 ثوانٍ فقط.</p>
+        <div class="stats-row">
+          <div class="stat-chip"><b>10</b><span>أسئلة</span></div>
+          <div class="stat-chip"><b>10</b><span>ثوانٍ للسؤال</span></div>
+          <div class="stat-chip"><b>هندسة وجبر</b><span>وحساب</span></div>
+        </div>
+        <div class="name-field"><input id="playerName" type="text" placeholder="اكتب اسمك (اختياري)"></div>
+        <button class="btn btn-start" onclick="startQuiz()">ابدأ الاختبار الآن</button>
+      </div>
+    </div>
+    <div class="footer-brand">مقدم من صفحة ببساطة &nbsp;|&nbsp; إعداد مستر محمد سيد</div>
+  </section>
+
+  <!-- QUIZ -->
+  <section class="screen" id="screen-quiz">
+    <div class="quiz-topbar">
+      <div class="q-counter">سؤال <b id="qIndex">1</b> / 10</div>
+      <div class="progress-track"><div class="progress-fill" id="progressFill"></div></div>
+      <div class="score-chip">النقاط: <span id="scoreLive">0</span></div>
+    </div>
+    <div class="timer-wrap">
+      <div class="timer-ring" id="timerRing" style="--pct:100"><span id="timerNum">10</span></div>
+    </div>
+    <div class="card">
+      <span class="category-tag" id="qCategory">هندسة</span>
+      <p class="q-text" id="qText"></p>
+      <div class="options" id="qOptions"></div>
+      <div class="explain" id="qExplain"></div>
+    </div>
+  </section>
+
+  <!-- RESULT -->
+  <section class="screen" id="screen-result">
+    <div class="result-hero">
+      <div class="medal" id="resultMedal">🏆</div>
+      <h2 id="resultGreeting">أحسنت!</h2>
+      <div class="score-big"><span id="finalScore">0</span>/10</div>
+      <div class="score-sub" id="scorePercent">نسبة النجاح 0%</div>
+      <div class="result-bars">
+        <div class="rb g"><b id="correctCount">0</b>إجابات صحيحة</div>
+        <div class="rb r"><b id="wrongCount">0</b>إجابات خاطئة</div>
+      </div>
+    </div>
+
+    <div class="promo">
+      <span class="tag">تنبيه هام</span>
+      <h3>للمزيد من الاختبارات<br>وللانضمام لمعسكر التدريب</h3>
+      <p class="big">أكثر من <span style="color:var(--brick);">100 اختبار</span> على كل محاور مسابقة معلم مساعد</p>
+      <div class="price">قيمة الاشتراك: 50 جنيه فقط</div>
+      <div class="authors">مقدم من صفحة ببساطة<br>إعداد مستر محمد سيد</div>
+      <a class="wa-btn" href="https://wa.me/201505191893" target="_blank" rel="noopener">
+        <svg viewBox="0 0 24 24" fill="currentColor"><path d="M12 2C6.48 2 2 6.48 2 12c0 1.85.5 3.58 1.36 5.07L2 22l5.06-1.33A9.94 9.94 0 0 0 12 22c5.52 0 10-4.48 10-10S17.52 2 12 2zm0 18c-1.6 0-3.1-.43-4.4-1.18l-.32-.19-3.01.79.8-2.93-.2-.3A7.94 7.94 0 0 1 4 12c0-4.41 3.59-8 8-8s8 3.59 8 8-3.59 8-8 8zm4.4-5.6c-.24-.12-1.43-.7-1.65-.78-.22-.08-.38-.12-.54.12-.16.24-.62.78-.76.94-.14.16-.28.18-.52.06-.24-.12-1.01-.37-1.93-1.19-.71-.63-1.19-1.42-1.33-1.66-.14-.24-.01-.37.11-.49.11-.11.24-.28.36-.42.12-.14.16-.24.24-.4.08-.16.04-.3-.02-.42-.06-.12-.54-1.3-.74-1.78-.19-.46-.39-.4-.54-.4h-.46c-.16 0-.42.06-.64.3-.22.24-.84.82-.84 2s.86 2.32.98 2.48c.12.16 1.7 2.6 4.12 3.64.58.25 1.03.4 1.38.51.58.18 1.11.16 1.53.1.47-.07 1.43-.58 1.63-1.15.2-.57.2-1.05.14-1.15-.06-.1-.22-.16-.46-.28z"/></svg>
+        تواصل واتساب الآن — <span class="wa-num">01505191893</span>
+      </a>
+      <div class="restart-link" onclick="restartQuiz()">إعادة الاختبار من البداية</div>
+    </div>
+    <div class="footer-brand">مقدم من صفحة ببساطة &nbsp;|&nbsp; إعداد مستر محمد سيد</div>
+  </section>
+
+</div>
+
+<a class="fab" href="https://wa.me/201505191893" target="_blank" rel="noopener" title="تواصل واتساب 01505191893">
+  <svg viewBox="0 0 24 24" fill="currentColor"><path d="M12 2C6.48 2 2 6.48 2 12c0 1.85.5 3.58 1.36 5.07L2 22l5.06-1.33A9.94 9.94 0 0 0 12 22c5.52 0 10-4.48 10-10S17.52 2 12 2zm0 18c-1.6 0-3.1-.43-4.4-1.18l-.32-.19-3.01.79.8-2.93-.2-.3A7.94 7.94 0 0 1 4 12c0-4.41 3.59-8 8-8s8 3.59 8 8-3.59 8-8 8zm4.4-5.6c-.24-.12-1.43-.7-1.65-.78-.22-.08-.38-.12-.54.12-.16.24-.62.78-.76.94-.14.16-.28.18-.52.06-.24-.12-1.01-.37-1.93-1.19-.71-.63-1.19-1.42-1.33-1.66-.14-.24-.01-.37.11-.49.11-.11.24-.28.36-.42.12-.14.16-.24.24-.4.08-.16.04-.3-.02-.42-.06-.12-.54-1.3-.74-1.78-.19-.46-.39-.4-.54-.4h-.46c-.16 0-.42.06-.64.3-.22.24-.84.82-.84 2s.86 2.32.98 2.48c.12.16 1.7 2.6 4.12 3.64.58.25 1.03.4 1.38.51.58.18 1.11.16 1.53.1.47-.07 1.43-.58 1.63-1.15.2-.57.2-1.05.14-1.15-.06-.1-.22-.16-.46-.28z"/></svg>
+</a>
+
+<script>
+/* ================== QUESTION BANK (10) ==================
+   Built from the uploaded "2023 Math Exam Guide" (صفحة ببساطة):
+   محاور التماثل، المثلثات والزوايا، الدائرة والقطاع الدائري،
+   المعادلات الخطية، الأعداد المتتالية، المعادلات التربيعية،
+   النسب المئوية، والتناسب. */
+const QUESTIONS = [
+{cat:"الهندسة - التماثل", q:"عدد محاور التماثل في (الشعاع) يساوي:", o:["0","1","2","لا نهائي"], a:0, e:"الشعاع ليس له أي محور تماثل؛ عدد محاوره = صفر."},
+{cat:"الهندسة - التماثل", q:"عدد محاور التماثل في (المربع) يساوي:", o:["2","3","4","6"], a:2, e:"المربع له 4 محاور تماثل."},
+{cat:"الهندسة - التماثل", q:"عدد محاور التماثل في (السداسي المنتظم) يساوي:", o:["4","5","6","8"], a:2, e:"السداسي المنتظم له 6 محاور تماثل."},
+{cat:"الهندسة - المثلثات والزوايا", q:"مثلث متساوي الساقين، زاوية الرأس فيه = 60 درجة. ما نوع هذا المثلث من حيث الأضلاع والزوايا؟", o:["مختلف الأضلاع - قائم الزاوية","متساوي الأضلاع - حاد الزوايا","متساوي الساقين - منفرج الزاوية","مختلف الأضلاع - حاد الزوايا"], a:1, e:"باقي الزاويتين = (180-60)÷2 = 60 لكل منهما، فتصبح كل الزوايا 60° إذن المثلث متساوي الأضلاع وحاد الزوايا."},
+{cat:"الهندسة - الدائرة", q:"دائرة محيطها 88 سم (π = 22/7). ما طول قطرها؟", o:["14 سم","22 سم","28 سم","44 سم"], a:2, e:"نق = 88 ÷ (2×22/7) = 14 سم، وبالتالي القطر الكامل = 2×14 = 28 سم."},
+{cat:"الهندسة - القطاع الدائري", q:"قطاع دائري يمثل 1/6 من مساحة الدائرة الكاملة. ما قياس زاويته المركزية؟", o:["30 درجة","45 درجة","60 درجة","90 درجة"], a:2, e:"الزاوية = (1/6) × 360 = 60 درجة."},
+{cat:"الجبر - المعادلات الخطية", q:"إذا كان: 2x + y = 7 ، x + 2y = 5، فما قيمة (x + y)؟", o:["3","4","5","6"], a:1, e:"بالحل: y=1، x=3، إذن x+y = 3+1 = 4."},
+{cat:"الجبر - الأعداد المتتالية", q:"ثلاثة أعداد صحيحة متتالية مجموعها 27. ما العدد الأصغر بينها؟", o:["7","8","9","10"], a:1, e:"3س+3=27 ⇒ س=8، والأعداد هي 8، 9، 10 فالأصغر = 8."},
+{cat:"الجبر - المعادلات التربيعية", q:"عددان موجبان، إذا ضُرب الأول في السابق له كان الناتج يساوي حاصل جمعهما مضافاً إليه 11. ما العددان؟", o:["3 و 4","4 و 5","5 و 6","6 و 7"], a:1, e:"بالحل تنتج المعادلة س²-3س-10=0 ⇒ (س-5)(س+2)=0، فالحل المقبول س=5، والعدد السابق له 4، إذن العددان هما 4 و 5."},
+{cat:"الحساب - النسبة المئوية والتناسب", q:"النسبة بين عمر الولد إلى عمر أبيه = 2 : 3. إذا كان عمر الولد = 6 سنوات، فكم عمر أبيه؟", o:["6 سنوات","8 سنوات","9 سنوات","12 سنة"], a:2, e:"الولد يمثل جزئين = 6 سنوات، فالجزء الواحد = 3 سنوات، وعمر الأب 3 أجزاء = 3×3 = 9 سنوات."},
+];
+
+function shuffleQuestion(item){
+  const idxs=[0,1,2,3];
+  for(let i=idxs.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[idxs[i],idxs[j]]=[idxs[j],idxs[i]];}
+  return {cat:item.cat, q:item.q, o:idxs.map(i=>item.o[i]), a:idxs.indexOf(item.a), e:item.e};
+}
+
+let deck=[], current=0, score=0, correctN=0, wrongN=0, timer=null, timeLeft=10;
+const TOTAL_TIME=10;
+
+function startQuiz(){
+  deck = QUESTIONS.map(shuffleQuestion);
+  current=0; score=0; correctN=0; wrongN=0;
+  document.getElementById('screen-start').classList.remove('active');
+  document.getElementById('screen-quiz').classList.add('active');
+  loadQuestion();
+}
+
+function loadQuestion(){
+  clearInterval(timer);
+  if(current >= deck.length){ return showResult(); }
+  const item = deck[current];
+  document.getElementById('qIndex').textContent = current+1;
+  document.getElementById('qCategory').textContent = item.cat;
+  document.getElementById('qText').innerHTML = item.q;
+  document.getElementById('scoreLive').textContent = score;
+  document.getElementById('progressFill').style.width = ((current)/deck.length*100)+'%';
+
+  const optWrap = document.getElementById('qOptions');
+  optWrap.innerHTML = '';
+  const letters=['أ','ب','ج','د'];
+  item.o.forEach((optText, idx)=>{
+    const div = document.createElement('div');
+    div.className='opt';
+    div.innerHTML = `<span class="bullet">${letters[idx]}</span><span>${optText}</span>`;
+    div.onclick = ()=> selectAnswer(idx);
+    optWrap.appendChild(div);
+  });
+
+  document.getElementById('qExplain').classList.remove('show');
+  document.getElementById('qExplain').innerHTML='';
+
+  timeLeft = TOTAL_TIME;
+  updateTimerUI();
+  timer = setInterval(()=>{
+    timeLeft--;
+    updateTimerUI();
+    if(timeLeft<=0){ clearInterval(timer); selectAnswer(-1); }
+  },1000);
+}
+
+function updateTimerUI(){
+  const ring = document.getElementById('timerRing');
+  const pct = Math.max(0, (timeLeft/TOTAL_TIME)*100);
+  ring.style.setProperty('--pct', pct);
+  document.getElementById('timerNum').textContent = timeLeft;
+  if(timeLeft<=3) ring.classList.add('warn'); else ring.classList.remove('warn');
+}
+
+function selectAnswer(idx){
+  clearInterval(timer);
+  const item = deck[current];
+  const opts = document.querySelectorAll('#qOptions .opt');
+  opts.forEach((o,i)=>{
+    o.classList.add('disabled');
+    if(i===item.a) o.classList.add('correct');
+    if(i===idx && idx!==item.a) o.classList.add('wrong');
+    if(i!==item.a && i!==idx) o.classList.add('dim');
+  });
+  if(idx===item.a){score+=1; correctN+=1;} else {wrongN+=1;}
+  document.getElementById('scoreLive').textContent = score;
+
+  const exp = document.getElementById('qExplain');
+  exp.innerHTML = `<b>التوضيح:</b> ${item.e}`;
+  exp.classList.add('show');
+
+  setTimeout(()=>{ current+=1; loadQuestion(); }, 1500);
+}
+
+function showResult(){
+  document.getElementById('screen-quiz').classList.remove('active');
+  document.getElementById('screen-result').classList.add('active');
+  document.getElementById('finalScore').textContent = score;
+  document.getElementById('correctCount').textContent = correctN;
+  document.getElementById('wrongCount').textContent = wrongN;
+  const pct = Math.round((score/deck.length)*100);
+  document.getElementById('scorePercent').textContent = 'نسبة النجاح ' + pct + '%';
+  const name = document.getElementById('playerName').value.trim();
+  const greeting = document.getElementById('resultGreeting');
+  const medal = document.getElementById('resultMedal');
+  if(pct>=85){medal.textContent='🏆'; greeting.textContent=(name?name+'، ':'')+'أداء ممتاز!';}
+  else if(pct>=60){medal.textContent='⭐'; greeting.textContent=(name?name+'، ':'')+'أداء جيد جداً!';}
+  else {medal.textContent='📘'; greeting.textContent=(name?name+'، ':'')+'استمر في المذاكرة!';}
+}
+
+function restartQuiz(){
+  document.getElementById('screen-result').classList.remove('active');
+  document.getElementById('screen-start').classList.add('active');
+}
+</script>
+</body>
+</html>
